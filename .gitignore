@@ -1,0 +1,13 @@
+# Python virtual environment
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated fake Excel reports
+fake-excel-files/*.xlsx
+
+# Excel temporary/lock and backup files
+~$*.xlsx
+*.xlk
