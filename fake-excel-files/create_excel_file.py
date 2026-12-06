@@ -4,58 +4,37 @@ from zoneinfo import ZoneInfo
 import xlsxwriter
 
 fake = Faker("en_CA")
-now = datetime.now(ZoneInfo("America/Toronto"))
 
-filename = fake.bothify(text="fakereport-????-####.xlsx")
+worksheet_headers = ["Transaction ID", "Date", "Hour", "Successful", "Failed", "Total", "Status"]
 
-workbook = xlsxwriter.Workbook(f"fake-excel-files\{filename}")
-worksheet = workbook.add_worksheet("2026")
+def create_excel_file():
+    now = datetime.now(ZoneInfo("America/Toronto"))
 
-worksheet_headers = [
-    "Transaction ID",
-    "Date",
-    "Hour",
-    "Successful",
-    "Failed",
-    "Total",
-    "Status"
-]
+    filename = fake.bothify(text="fakereport-????-####.xlsx")
 
-worksheet.write_row(0, 0, worksheet_headers)
+    workbook = xlsxwriter.Workbook(f"fake-excel-files\{filename}")
+    worksheet = workbook.add_worksheet("2026")
 
-transactionID = fake.unique.bothify("TXN-########")
-date = now.strftime("%Y-%m-%d")
-time = now.strftime("%H")
-status = fake.random_element(
-    elements=["Completed", "Pending", "In Progress"]
-)
+    worksheet.write_row(0, 0, worksheet_headers)
 
-row_index = 1
+    row_index = 1
 
-for day in range(5, 0, -1):
+    for day in range(5, 0, -1):
+        date = (now - timedelta(days=day)).strftime("%Y-%m-%d")
 
-    date = (now - timedelta(days=day)).strftime("%Y-%m-%d")
+        for hour in range(24):
+            transactionID = fake.unique.bothify("TXN-########")
 
-    for hour in range(24):
+            status = fake.random_element(
+                elements=["Completed", "Pending", "In Progress"]
+            )
+            time = f"{hour:02d}:00"
+            row_of_data = (transactionID, date, time, None, None, None, status)
 
-        transactionID = fake.unique.bothify("TXN-########")
+            worksheet.write_row(row_index, 0, row_of_data)
 
-        status = fake.random_element(
-            elements=["Completed", "Pending", "In Progress"]
-        )
-        time = f"{hour:02d}:00"
-        row_of_data = (
-            transactionID,
-            date,
-            time,
-            None,
-            None,
-            None,
-            status
-        )
+            row_index += 1
 
-        worksheet.write_row(row_index, 0, row_of_data)
+    workbook.close()
 
-        row_index += 1
-
-workbook.close()
+    return f"fake-excel-files\{filename}"
